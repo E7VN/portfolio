@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dhruv Naik — Portfolio</title>
+    <meta name="description" content="CS Student @ PES University. Cybersecurity, Full-Stack Dev, ML." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <style>
+      /* ── Reset ── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        #loader {
+        animation: hideLoader 0s 1.5s forwards;
+        }
+        @keyframes hideLoader {
+        to { opacity: 0; pointer-events: none; }
+        }
+
+      body {
+        background: #05050f;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        color: #e0e0e0;
+        overflow-x: hidden;
+      }
+
+      /* ── Fixed canvas behind everything ── */
+      #bg-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        display: block;
+      }
+
+      /* ── Loading screen ── */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #05050f;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        transition: opacity 0.8s ease;
+      }
+      #loader.hidden { opacity: 0; pointer-events: none; }
+      .loader-bar {
+        width: 200px;
+        height: 3px;
+        background: #111;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .loader-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #00ffff, #ff00ff);
+        transition: width 0.4s ease;
+      }
+
+      /* ── Scroll container (creates scroll height) ── */
+      #scroll-container {
+        position: relative;
+        z-index: 10;
+        /* 400vh = 4 sections, each 100vh tall */
+        height: 400vh;
+        pointer-events: none; /* let canvas receive events by default */
+      }
+
+      /* ── Each section ── */
+      section {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 0 8vw;
+        pointer-events: auto;
+      }
+
+      /* ── Section content card ── */
+      .card {
+        max-width: 560px;
+        background: rgba(5, 5, 20, 0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 255, 255, 0.15);
+        border-radius: 16px;
+        padding: 2.5rem 3rem;
+      }
+
+      .card h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; }
+      .card h2 { font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 1rem; }
+      .card p  { font-size: 1rem; line-height: 1.7; color: #a0b0c0; margin-top: 0.75rem; }
+
+      .accent   { color: #00ffff; }
+      .accent2  { color: #ff00ff; }
+
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        border: 1px solid #00ffff44;
+        color: #00ffff;
+        margin: 0.25rem 0.25rem 0 0;
+      }
+
+      /* ── Project grid ── */
+      .project-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 1.25rem;
+      }
+      .project-item {
+        background: rgba(0, 255, 255, 0.05);
+        border: 1px solid rgba(0, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 1rem;
+        cursor: pointer;
+        transition: border-color 0.2s, transform 0.2s;
+        text-decoration: none;
+        color: inherit;
+        pointer-events: auto;
+      }
+      .project-item:hover {
+        border-color: #00ffff88;
+        transform: translateY(-3px);
+      }
+      .project-item h3 { font-size: 0.9rem; color: #00ffff; }
+      .project-item p  { font-size: 0.78rem; color: #8899aa; margin-top: 0.3rem; }
+
+      /* ── Contact links ── */
+      .contact-links { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+      .contact-links a {
+        padding: 0.6rem 1.4rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: opacity 0.2s, transform 0.2s;
+      }
+      .contact-links a:hover { opacity: 0.85; transform: translateY(-2px); }
+      .btn-primary { background: #00ffff; color: #05050f; }
+      .btn-secondary { background: transparent; border: 1px solid #00ffff; color: #00ffff; }
+
+      /* ── Right-aligned sections ── */
+      #projects, #contact { justify-content: flex-end; }
+
+      /* ── Scroll indicator ── */
+      .scroll-hint {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #ffffff44;
+        font-size: 0.8rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        animation: bounce 2s infinite;
+      }
+      @keyframes bounce {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50%       { transform: translateX(-50%) translateY(8px); }
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- Loading screen -->
+    <div id="loader">
+      <span class="accent" style="font-size:0.85rem; letter-spacing:0.2em;">INITIALIZING CITY</span>
+      <div class="loader-bar"><div class="loader-bar-fill" id="loader-fill"></div></div>
+    </div>
+
+    <!-- Three.js canvas (fixed, behind everything) -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Scroll container (4 × 100vh gives GSAP something to scrub) -->
+    <div id="scroll-container">
+
+      <!-- 1. HERO -->
+      <section id="hero">
+        <div class="card">
+          <p style="color:#ff00ff; font-size:0.8rem; letter-spacing:0.2em; margin-bottom:0.5rem;">
+            FULL-STACK · SECURITY · ML
+          </p>
+          <h1>Dhruv <span class="accent">Naik</span></h1>
+          <p>CS @ PES University · Building at the intersection of cybersecurity, web dev, and machine learning.</p>
+          <div style="margin-top:1.25rem;">
+            <span class="tag">Next.js</span>
+            <span class="tag">Python</span>
+            <span class="tag">Federated Learning</span>
+            <span class="tag">CTF</span>
+          </div>
+        </div>
+        <span class="scroll-hint">↓ scroll</span>
+      </section>
+
+      <!-- 2. ABOUT -->
+      <section id="about">
+        <div class="card">
+          <h2>About <span class="accent">Me</span></h2>
+          <p>
+            Junior developer with internship experience in full-stack (Next.js, Supabase, TypeScript)
+            and AR/VR. Currently finishing a capstone on federated learning for IoT malware detection.
+          </p>
+          <p>When I'm not pushing commits, I'm solving CTF challenges or producing music.</p>
+          <div style="margin-top:1.25rem;">
+            <span class="tag">React / Next.js</span>
+            <span class="tag">Supabase</span>
+            <span class="tag">Docker</span>
+            <span class="tag">Networking</span>
+            <span class="tag">DJ / Music</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PROJECTS -->
+      <section id="projects">
+        <div class="card">
+          <h2><span class="accent">Projects</span></h2>
+          <p>A selection of work across security, web, and ML.</p>
+          <div class="project-grid">
+            <a class="project-item" href="#" target="_blank">
+              <h3>Federated Malware Detection</h3>
+              <p>FL-based IDS for IoT using Python · Capstone</p>
+            </a>
+            <a class="project-item" href="#" target="_blank">
+              <h3>Amurtha Bharathi Site</h3>
+              <p>Full-stack internship project · Next.js + Supabase</p>
+            </a>
+            <a class="project-item" href="#" target="_blank">
+              <h3>CTF Writeups</h3>
+              <p>Network attacks, crypto, forensics</p>
+            </a>
+            <a class="project-item" href="#" target="_blank">
+              <h3>AR/VR App</h3>
+              <p>Summer internship · Unity / WebXR</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CONTACT -->
+      <section id="contact">
+        <div class="card">
+          <h2>Get In <span class="accent">Touch</span></h2>
+          <p>
+            Open to internships, collabs, and interesting problems in security or full-stack.
+            Based in Chennai — available remotely.
+          </p>
+          <div class="contact-links">
+            <a class="btn-primary" href="mailto:your@email.com">Email Me</a>
+            <a class="btn-secondary" href="https://github.com/yourhandle" target="_blank">GitHub</a>
+            <a class="btn-secondary" href="https://linkedin.com/in/yourhandle" target="_blank">LinkedIn</a>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /scroll-container -->
+
+    <!-- Entry point — Vite resolves this as an ES module -->
+    <script type="module" src="/src/main.js"></script>
+
+  </body>
+</html>
